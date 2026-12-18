@@ -19,7 +19,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.util.concurrent.atomic.AtomicInteger
-
+import android.content.pm.ServiceInfo
 class OverlayTranslateService : Service() {
 
     private lateinit var windowManager: WindowManager
@@ -44,7 +44,29 @@ class OverlayTranslateService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForegroundNotification()
+            private fun startForegroundNotification() {
+        val channelId = "translate_overlay_channel"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Dịch màn hình", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setContentTitle("Bong bóng dịch đang chạy")
+            .setContentText("Chạm vào bong bóng để dịch đè màn hình")
+            .setSmallIcon(android.R.drawable.ic_menu_search)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                1,
+                notification,
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            )
+        } else {
+            startForeground(1, notification)
+        }
+    }
+
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         setupOverlayLayer()
         setupFloatingBubble()
